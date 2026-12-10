@@ -1,0 +1,9 @@
+# Quality gates and factory rules. With branch protection "Require review from
+# Code Owners", the agent cannot merge changes to these paths on its own.
+/.github/                 @unfaint
+/tests/e2e/               @unfaint
+/scripts/check-demos.ts   @unfaint
+/playwright.config.ts     @unfaint
+/vitest.config.ts         @unfaint
+/CLAUDE.md                @unfaint
+/docs/FACTORY.md          @unfaint

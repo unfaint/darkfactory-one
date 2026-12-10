@@ -1,0 +1,14 @@
+[
+  { "slug": "gustafsons-law", "title": "Gustafson’s Law", "tagline": "When bigger problems make parallelism pay off.", "category": "performance" },
+  { "slug": "universal-scalability-law", "title": "Universal Scalability Law", "tagline": "Why adding servers can make a system slower.", "category": "performance" },
+  { "slug": "tail-latency", "title": "Tail Latency at Scale", "tagline": "Why fan-out turns rare slow requests into common ones.", "category": "queueing" },
+  { "slug": "token-bucket", "title": "Token Bucket Rate Limiting", "tagline": "Bursts, refill rates and what clients actually see.", "category": "reliability" },
+  { "slug": "exponential-backoff", "title": "Exponential Backoff and Jitter", "tagline": "How retries synchronise into storms, and how jitter breaks them up.", "category": "reliability" },
+  { "slug": "birthday-paradox", "title": "The Birthday Paradox and Hash Collisions", "tagline": "Why 23 people or 77,000 random IDs are enough for a clash.", "category": "data-structures" },
+  { "slug": "consistent-hashing", "title": "Consistent Hashing", "tagline": "Add a server and move only 1/n of the keys.", "category": "distributed" },
+  { "slug": "hyperloglog", "title": "HyperLogLog", "tagline": "Count a billion unique visitors in 12 KB.", "category": "data-structures" },
+  { "slug": "count-min-sketch", "title": "Count-Min Sketch", "tagline": "Find heavy hitters in a stream without storing it.", "category": "data-structures" },
+  { "slug": "quorum-consistency", "title": "Quorums: R + W > N", "tagline": "Tune reads and writes for consistency vs availability.", "category": "distributed" },
+  { "slug": "cache-hit-ratio", "title": "Cache Hit Ratio and Latency", "tagline": "Why going from 90% to 99% hits makes things 5× faster.", "category": "performance" },
+  { "slug": "availability-nines", "title": "The Nines of Availability", "tagline": "Serial vs redundant components and the downtime budget.", "category": "reliability" }
+]

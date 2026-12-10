@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Quiz from '../components/Quiz.astro';
+import ComingSoon from '../components/ComingSoon.astro';
+import { demos, plannedDemos, titleFor, type Demo, type PlannedDemo } from '../demos/registry';
+import { CATEGORIES } from '../site.config';
+
+export function getStaticPaths() {
+  return [
+    ...demos.map((demo) => ({ params: { slug: demo.slug }, props: { demo } })),
+    ...plannedDemos.map((planned) => ({ params: { slug: planned.slug }, props: { planned } })),
+  ];
+}
+
+type Props = { demo: Demo; planned?: undefined } | { planned: PlannedDemo; demo?: undefined };
+const { demo, planned } = Astro.props;
+---
+
+{
+  demo ? (
+    <Base
+      title={demo.title}
+      description={demo.description}
+      slug={demo.slug}
+      jsonLd={{
+        '@context': 'https://schema.org',
+        '@type': 'LearningResource',
+        name: demo.title,
+        description: demo.description,
+        learningResourceType: 'interactive simulation',
+        interactivityType: 'active',
+        isAccessibleForFree: true,
+        dateCreated: demo.createdAt,
+        keywords: demo.tags.join(', '),
+      }}
+    >
+      <article class="demo">
+        <p class="eyebrow">{CATEGORIES[demo.category] ?? demo.category}</p>
+        <h1>{demo.title}</h1>
+        <p class="lead">{demo.tagline}</p>
+
+        <div id="demo-root" class="demo-root" data-demo={demo.slug}>
+          <noscript>This explorable needs JavaScript to run.</noscript>
+        </div>
+
+        <div class="prose">
+          <demo.Content />
+        </div>
+
+        {demo.quiz.length > 0 && <Quiz items={demo.quiz} />}
+
+        <section class="related">
+          <h2>Related</h2>
+          <ul>
+            {demo.related.map((slug) => (
+              <li>
+                <a href={`/${slug}/`} data-related={slug}>
+                  {titleFor(slug)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="sources">
+          <h2>Sources and further reading</h2>
+          <ul>
+            {demo.sources.map((s) => (
+              <li>
+                <a href={s.url} rel="noopener">
+                  {s.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
+    </Base>
+  ) : (
+    <Base title={planned!.title} description={planned!.tagline} slug={planned!.slug} noindex>
+      <ComingSoon planned={planned!} />
+    </Base>
+  )
+}
+
+<script>
+  import { track } from '../lib/analytics';
+
+  const views = import.meta.glob<{ mount: (root: HTMLElement) => void }>('../demos/*/view.ts');
+  const root = document.getElementById('demo-root');
+  const slug = root?.dataset.demo;
+  if (root && slug) {
+    const load = views[`../demos/${slug}/view.ts`];
+    if (load) {
+      load()
+        .then((mod) => {
+          mod.mount(root);
+          root.dataset.ready = 'true';
+          track('demo_view');
+        })
+        .catch((err) => {
+          root.dataset.ready = 'error';
+          root.textContent = 'Sorry, this explorable failed to load.';
+          console.error(err);
+        });
+    }
+  }
+  document.querySelectorAll<HTMLAnchorElement>('a[data-related]').forEach((a) =>
+    a.addEventListener('click', () => track('related_click', { target: a.dataset.related ?? '' })),
+  );
+</script>

@@ -1,0 +1,51 @@
+---
+import type { QuizItem } from '../demos/registry';
+interface Props {
+  items: QuizItem[];
+}
+const { items } = Astro.props;
+---
+
+<section class="quiz" aria-labelledby="quiz-title">
+  <h2 id="quiz-title">Check your intuition</h2>
+  <ol>
+    {
+      items.map((q, qi) => (
+        <li class="quiz-item" data-answer={q.answer} data-index={qi}>
+          <p class="quiz-q">{q.question}</p>
+          <div class="quiz-options">
+            {q.options.map((opt, oi) => (
+              <button type="button" class="quiz-option" data-option={oi}>
+                {opt}
+              </button>
+            ))}
+          </div>
+          <p class="quiz-explanation" hidden>
+            {q.explanation}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  import { track } from '../lib/analytics';
+
+  document.querySelectorAll<HTMLLIElement>('.quiz-item').forEach((item) => {
+    const answer = Number(item.dataset.answer);
+    const explanation = item.querySelector<HTMLElement>('.quiz-explanation')!;
+    item.querySelectorAll<HTMLButtonElement>('.quiz-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (item.dataset.done) return;
+        item.dataset.done = 'true';
+        const chosen = Number(btn.dataset.option);
+        const correct = chosen === answer;
+        btn.classList.add(correct ? 'correct' : 'wrong');
+        item.querySelector(`[data-option="${answer}"]`)?.classList.add('correct');
+        explanation.hidden = false;
+        track('quiz_answer', { question: Number(item.dataset.index), correct });
+      });
+    });
+  });
+</script>

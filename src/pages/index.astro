@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { demos, plannedDemos } from '../demos/registry';
+import { CATEGORIES, SITE } from '../site.config';
+
+const categories = Object.entries(CATEGORIES)
+  .map(([id, name]) => ({
+    id,
+    name,
+    demos: demos.filter((d) => d.category === id),
+    planned: plannedDemos.filter((p) => p.category === id),
+  }))
+  .filter((c) => c.demos.length || c.planned.length);
+---
+
+<Base title={SITE.name} description={SITE.description}>
+  <section class="hero">
+    <h1>Feel the math behind<br />software systems.</h1>
+    <p class="lead">
+      Drag a slider and watch latency explode, speedups flatten and hash collisions appear. Short, interactive
+      explanations of the laws every engineer runs into.
+    </p>
+  </section>
+
+  <section id="catalog" class="catalog">
+    {
+      categories.map((c) => (
+        <div class="category">
+          <h2>{c.name}</h2>
+          <div class="cards">
+            {c.demos.map((d) => (
+              <a class="card" href={`/${d.slug}/`}>
+                <h3>{d.title}</h3>
+                <p>{d.tagline}</p>
+              </a>
+            ))}
+            {c.planned.map((p) => (
+              <a class="card planned" href={`/${p.slug}/`}>
+                <span class="badge">Coming soon</span>
+                <h3>{p.title}</h3>
+                <p>{p.tagline}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </section>
+</Base>

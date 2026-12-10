@@ -8,7 +8,8 @@ const stubSlugs = JSON.parse(readFileSync('./src/data/planned.json', 'utf8'))
   .filter((slug) => !existsSync(`./src/demos/${slug}/meta.json`));
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://tradeofflab.pages.dev',
+  // `||` not `??`: GitHub passes an unset variable as an empty string.
+  site: process.env.SITE_URL || 'https://tradeofflab.pages.dev',
   trailingSlash: 'ignore',
   // Formulas are plain-text code blocks; no syntax highlighting theme to fight with.
   markdown: { syntaxHighlight: false },

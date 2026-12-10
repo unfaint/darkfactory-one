@@ -1,0 +1,26 @@
+{
+  "name": "darkfactory-one",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "check:demos": "node --experimental-strip-types scripts/check-demos.ts",
+    "gates": "npm run check:demos && npm run typecheck && npm test && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.63.0",
+    "fast-check": "^4.11.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

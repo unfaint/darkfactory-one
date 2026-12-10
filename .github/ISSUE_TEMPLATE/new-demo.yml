@@ -1,0 +1,28 @@
+name: New explorable
+description: Ask the factory to build a new interactive demo
+labels: [demo]
+body:
+  - type: input
+    id: slug
+    attributes:
+      label: Slug
+      description: kebab-case; reuse the slug from src/data/planned.json if it is there
+      placeholder: token-bucket
+    validations:
+      required: true
+  - type: textarea
+    id: concept
+    attributes:
+      label: Concept and key insight
+      description: What should the reader feel after playing with it?
+    validations:
+      required: true
+  - type: textarea
+    id: interaction
+    attributes:
+      label: Interaction ideas
+      description: Sliders, simulations, charts. Optional; the agent will propose if empty.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources

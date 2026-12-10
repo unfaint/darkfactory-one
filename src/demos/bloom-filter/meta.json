@@ -1,0 +1,46 @@
+{
+  "slug": "bloom-filter",
+  "title": "Bloom Filters",
+  "tagline": "Answer “is it in the set?” with 1 byte per item, and accept a small chance of a wrong “yes”.",
+  "description": "Interactive Bloom filter: add words, watch bits flip, find a false positive yourself, then size a real filter for millions of items with the false-positive calculator.",
+  "category": "data-structures",
+  "tags": ["bloom filter", "probabilistic data structures", "hashing", "false positives", "databases"],
+  "related": ["birthday-paradox", "consistent-hashing", "hyperloglog", "count-min-sketch"],
+  "sources": [
+    { "title": "Bloom, B. H. — Space/time trade-offs in hash coding with allowable errors (1970)", "url": "https://doi.org/10.1145/362686.362692" },
+    { "title": "Kirsch, A. & Mitzenmacher, M. — Less hashing, same performance: building a better Bloom filter (2008)", "url": "https://doi.org/10.1002/rsa.20208" }
+  ],
+  "quiz": [
+    {
+      "question": "A Bloom filter says an item is NOT in the set. How sure can you be?",
+      "options": ["Completely sure", "Fairly sure, depending on the false-positive rate", "Not sure at all"],
+      "answer": 0,
+      "explanation": "If any of the item’s bits is 0, it was never added. Bloom filters have no false negatives; only “yes” answers can be wrong."
+    },
+    {
+      "question": "Roughly how many bits per item give a 1% false-positive rate (with optimal k)?",
+      "options": ["1", "About 10", "About 100", "It depends on the item size"],
+      "answer": 1,
+      "explanation": "About 9.6 bits per item, independent of how large each item is. That is why a filter over 1 million URLs fits in ~1.2 MB."
+    },
+    {
+      "question": "Why does adding more hash functions eventually make the false-positive rate worse?",
+      "options": [
+        "Hash functions are slow",
+        "Each insert sets more bits, so the array fills up and more random probes hit only 1s",
+        "Hash collisions cause false negatives"
+      ],
+      "answer": 1,
+      "explanation": "More hashes make each lookup stricter, but they also fill the bit array faster. The optimum balances the two at k = (m/n) · ln 2."
+    },
+    {
+      "question": "Can you delete an item from a standard Bloom filter?",
+      "options": ["Yes, clear its bits", "No, not safely"],
+      "answer": 1,
+      "explanation": "Its bits may be shared with other items. Clearing them would create false negatives. Counting Bloom filters and cuckoo filters support deletion."
+    }
+  ],
+  "status": "published",
+  "createdBy": "human+agent",
+  "createdAt": "2026-12-10"
+}

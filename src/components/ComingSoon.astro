@@ -1,0 +1,32 @@
+---
+import type { PlannedDemo } from '../demos/registry';
+import { CATEGORIES } from '../site.config';
+interface Props {
+  planned: PlannedDemo;
+}
+const { planned } = Astro.props;
+---
+
+<article class="demo coming-soon">
+  <p class="eyebrow">{CATEGORIES[planned.category] ?? planned.category} · coming soon</p>
+  <h1>{planned.title}</h1>
+  <p class="lead">{planned.tagline}</p>
+  <div class="panel stub">
+    <p>This explorable isn’t built yet. Votes decide what gets built next.</p>
+    <button type="button" class="btn primary" id="vote">I want this one</button>
+    <p class="vote-thanks" hidden>Thanks! Your vote has been counted.</p>
+  </div>
+  <p><a href="/#catalog">← Browse the explorables that are ready</a></p>
+</article>
+
+<script>
+  import { track } from '../lib/analytics';
+  const btn = document.getElementById('vote') as HTMLButtonElement | null;
+  const thanks = document.querySelector<HTMLElement>('.vote-thanks');
+  btn?.addEventListener('click', () => {
+    track('stub_vote');
+    btn.disabled = true;
+    if (thanks) thanks.hidden = false;
+  });
+  track('stub_view');
+</script>

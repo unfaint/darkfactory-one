@@ -1,0 +1,36 @@
+{
+  "slug": "littles-law",
+  "title": "Little’s Law and the Queueing Hockey Stick",
+  "tagline": "Why a server at 90% load is 5× slower than at 50%.",
+  "description": "Interactive queueing theory: see how latency explodes as utilisation approaches 100%, check Little’s law L = λW on a live simulation, and learn why p99 matters.",
+  "category": "queueing",
+  "tags": ["queueing theory", "latency", "utilisation", "capacity planning", "M/M/1", "p99"],
+  "related": ["amdahls-law", "tail-latency", "token-bucket", "exponential-backoff"],
+  "sources": [
+    { "title": "Little, J. D. C. — A Proof for the Queuing Formula L = λW (1961)", "url": "https://doi.org/10.1287/opre.9.3.383" },
+    { "title": "Harchol-Balter, M. — Performance Modeling and Design of Computer Systems (2013)", "url": "https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html" }
+  ],
+  "quiz": [
+    {
+      "question": "A shop serves 30 customers per hour and each spends 10 minutes inside on average. How many are inside at a typical moment?",
+      "options": ["3", "5", "10", "300"],
+      "answer": 1,
+      "explanation": "Little’s law: L = λ·W = 30/hour × (1/6) hour = 5. It holds regardless of arrival pattern or service order."
+    },
+    {
+      "question": "In an M/M/1 queue, how much does the mean latency grow when utilisation goes from 50% to 90%?",
+      "options": ["1.8× (proportional to load)", "About 2.5×", "5×", "It stays the same until 100%"],
+      "answer": 2,
+      "explanation": "Mean latency is S / (1 − ρ): 2S at 50% and 10S at 90%, so it grows 5×. Queues are non-linear."
+    },
+    {
+      "question": "An M/M/1 server runs at 80% load. You make it 2× faster while traffic stays the same. What happens to mean latency?",
+      "options": ["It halves", "It drops by more than 5×", "It drops by exactly 2×, then grows again"],
+      "answer": 1,
+      "explanation": "A 2× faster server halves the service time and drops utilisation to 40%: latency goes from S/0.2 = 5S to (S/2)/0.6 ≈ 0.83S, about a 6× improvement."
+    }
+  ],
+  "status": "published",
+  "createdBy": "human+agent",
+  "createdAt": "2026-12-10"
+}

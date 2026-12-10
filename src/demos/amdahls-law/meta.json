@@ -1,0 +1,36 @@
+{
+  "slug": "amdahls-law",
+  "title": "Amdahl’s Law",
+  "tagline": "Why 1,000 cores won’t make your program 1,000× faster.",
+  "description": "Interactive explanation of Amdahl’s law: drag the parallel fraction and core count to see how the serial part caps your speedup, and compare with Gustafson’s law.",
+  "category": "performance",
+  "tags": ["parallelism", "scalability", "speedup", "multicore"],
+  "related": ["gustafsons-law", "universal-scalability-law", "littles-law"],
+  "sources": [
+    { "title": "Amdahl, G. — Validity of the single processor approach to achieving large scale computing capabilities (1967)", "url": "https://doi.org/10.1145/1465482.1465560" },
+    { "title": "Gustafson, J. — Reevaluating Amdahl’s law (1988)", "url": "https://doi.org/10.1145/42411.42415" }
+  ],
+  "quiz": [
+    {
+      "question": "A job is 90% parallelisable. What is the best speedup you can ever get, with unlimited cores?",
+      "options": ["9×", "10×", "90×", "Unlimited"],
+      "answer": 1,
+      "explanation": "The ceiling is 1 / (1 − p) = 1 / 0.1 = 10×. The 10% serial part always remains."
+    },
+    {
+      "question": "With p = 95%, roughly how efficient is each core when you run on 64 cores?",
+      "options": ["About 95%", "About 60%", "About 24%", "About 5%"],
+      "answer": 2,
+      "explanation": "Speedup is 1 / (0.05 + 0.95/64) ≈ 15.4×, and 15.4 / 64 ≈ 24%. Three quarters of the hardware is mostly waiting."
+    },
+    {
+      "question": "Which change helps most when p = 95% and you already have 256 cores?",
+      "options": ["Doubling to 512 cores", "Shrinking the serial part from 5% to 2.5%"],
+      "answer": 1,
+      "explanation": "Doubling cores moves speedup from ≈18.6× to ≈19.3×. Halving the serial part raises the ceiling from 20× to 40× and gives ≈34× on the same 256 cores."
+    }
+  ],
+  "status": "published",
+  "createdBy": "human+agent",
+  "createdAt": "2026-12-10"
+}

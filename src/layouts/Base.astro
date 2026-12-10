@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  slug?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, slug, noindex, jsonLd } = Astro.props;
+const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Analytics is opt-in via env so the factory can switch providers without code changes.
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.tagged-events.js" />}
+  </head>
+  <body data-slug={slug}>
+    <header class="site-header">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">⟋</span>{SITE.name}</a>
+      <nav><a href="/#catalog">All explorables</a></nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        {SITE.name}: {SITE.tagline} Built and maintained by an
+        <a href={SITE.repo}>experimental autonomous software factory</a>.
+      </p>
+    </footer>
+  </body>
+</html>

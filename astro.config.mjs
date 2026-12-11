@@ -9,7 +9,7 @@ const stubSlugs = JSON.parse(readFileSync('./src/data/planned.json', 'utf8'))
 
 export default defineConfig({
   // `||` not `??`: GitHub passes an unset variable as an empty string.
-  site: process.env.SITE_URL || 'https://tradeofflab.pages.dev',
+  site: process.env.SITE_URL || 'https://darkfactory-one.pages.dev',
   trailingSlash: 'ignore',
   // Formulas are plain-text code blocks; no syntax highlighting theme to fight with.
   markdown: { syntaxHighlight: false },

@@ -15,8 +15,8 @@ A Bloom filter is an array of **m** bits, all starting at 0, plus **k** hash fun
 
 ## What to try above
 
-- **The filter starts with five fruits in it. Type other words**, such as `pear`, `melon` or `kiwi`. Watch which bits each word maps to. Green cells are bits that are already 1, red cells are bits that are still 0.
-- **Find a false positive.** Keep m at 32 and add a few more words. Soon some word you never added will light up only green cells: the filter says "probably yes" and is wrong.
+- **The filter starts with five fruits in it. Type other words**, such as `pear`, `melon` or `kiwi`. Each word's bits get circled: a green circle around a bit that is already 1, a red circle around a bit that is still 0.
+- **Find a false positive.** Keep m at 32 and add a few more words. Soon some word you never added will get only green circles: the filter says "probably yes" and is wrong.
 - **Increase m.** With more bits, collisions get rarer and false positives disappear.
 - **Change k.** With k = 1 a single collision fools the filter. With k = 6 the small array fills up fast. The best value is somewhere in between.
 
@@ -24,21 +24,23 @@ A Bloom filter is an array of **m** bits, all starting at 0, plus **k** hash fun
 
 For **n** items in **m** bits with **k** hash functions, the expected false-positive rate is:
 
-```
-p ≈ (1 − e^(−k·n/m))^k
-```
+$$
+p \approx \left(1 - e^{-kn/m}\right)^{k}
+$$
 
 The best number of hash functions is:
 
-```
-k = (m / n) · ln 2
-```
+$$
+k^{*} = \frac{m}{n} \ln 2
+$$
 
 And to hit a target rate **p** with optimal k, you need:
 
-```
-m = −n · ln(p) / (ln 2)²   ≈ 9.6 bits per item for 1%, 14.4 for 0.1%
-```
+$$
+m = -\frac{n \ln p}{(\ln 2)^2}
+$$
+
+That is about **9.6 bits per item for 1%** and **14.4 for 0.1%**.
 
 So **10 million items at 1% need about 12 MB**, whether each item is a 10-byte ID or a 2-kilobyte URL. Use the sizing calculator above to try your own numbers.
 

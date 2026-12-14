@@ -12,6 +12,16 @@ export interface QuizItem {
   explanation: string;
 }
 
+export interface FormulaSpec {
+  /**
+   * The law with its live numbers, in LaTeX. \knob{id}{tex} pencils the current value under a
+   * draggable symbol, \sym{id}{tex} marks other occurrences, \note{id}{tex} annotates a derived
+   * quantity and \out{id}{tex} holds the result. See src/lib/tex.ts.
+   */
+  tex: string;
+  caption?: string;
+}
+
 export interface DemoMeta {
   slug: string;
   title: string;
@@ -22,6 +32,7 @@ export interface DemoMeta {
   related: string[];
   sources: Array<{ title: string; url: string }>;
   quiz: QuizItem[];
+  formulas?: FormulaSpec[];
   status: 'published' | 'draft';
   createdBy: string;
   createdAt: string;

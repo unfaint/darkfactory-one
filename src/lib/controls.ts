@@ -25,6 +25,9 @@ export interface Slider {
   readonly value: number;
   set(v: number): void;
   input: HTMLInputElement;
+  /** The .control wrapper (used for highlighting the linked formula symbol). */
+  wrap: HTMLElement;
+  options: SliderOptions;
   onChange(cb: (v: number) => void): void;
 }
 
@@ -36,6 +39,7 @@ export function slider(parent: HTMLElement, o: SliderOptions): Slider {
   const label = document.createElement('label');
   label.htmlFor = o.id;
   const name = document.createElement('span');
+  name.className = 'control-name';
   name.textContent = o.label;
   const out = document.createElement('output');
   out.htmlFor = o.id;
@@ -100,6 +104,8 @@ export function slider(parent: HTMLElement, o: SliderOptions): Slider {
       listeners.forEach((cb) => cb(value));
     },
     input,
+    wrap,
+    options: o,
     onChange(cb) {
       listeners.push(cb);
     },

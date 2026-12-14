@@ -1,0 +1,23 @@
+---
+import { renderTex } from '../lib/tex';
+import type { FormulaSpec } from '../demos/registry';
+
+interface Props {
+  formulas: FormulaSpec[];
+}
+const { formulas } = Astro.props;
+const draggable = formulas.some((f) => f.tex.includes('\\knob'));
+---
+
+<div class="formulas">
+  {
+    formulas.map((f) => (
+      <figure class="formula">
+        <div class="formula-main" set:html={renderTex(f.tex)} />
+        {f.caption && <figcaption>{f.caption}</figcaption>}
+      </figure>
+    ))
+  }
+  {draggable && <p class="formula-hint" aria-hidden="true">drag the coloured letters ⟷</p>}
+</div>
+

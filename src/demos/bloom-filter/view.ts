@@ -2,17 +2,18 @@ import { createChart } from '../../lib/plot';
 import { button, div, panel, readouts, slider } from '../../lib/controls';
 import { bytes, num, pct } from '../../lib/format';
 import { track } from '../../lib/analytics';
+import { bindFormula } from '../../lib/formula';
 import { BloomFilter, falsePositiveRate, optimalK } from './model';
 
 const PRESET = ['apple', 'banana', 'cherry', 'grape', 'lemon'];
 
 export function mount(root: HTMLElement) {
-  mountPlayground(root);
   mountSizing(root);
+  mountPlayground(root);
 }
 
 function mountPlayground(root: HTMLElement) {
-  const p = panel(root, 'Playground');
+  const p = panel(root, 'Bit by bit');
   const controls = div(p, 'controls');
   const mS = slider(controls, { id: 'bf-m', label: 'Bits m', min: 8, max: 64, step: 1, value: 32, integer: true, format: (v) => `${v} bits` });
   const kS = slider(controls, { id: 'bf-k', label: 'Hash functions k', min: 1, max: 6, step: 1, value: 3, integer: true, format: String });
@@ -172,6 +173,21 @@ function mountSizing(root: HTMLElement) {
       [floor, 1],
     );
   }
+
+  bindFormula(
+    root,
+    {
+      k: { slider: kS, format: String },
+      b: { slider: bpi, format: (v) => String(v) },
+    },
+    {
+      fpr: () => {
+        const f = falsePositiveRate(Math.round(nS.value * bpi.value), nS.value, kS.value);
+        return pct(f, f < 0.001 ? 4 : 2);
+      },
+      kopt: () => String(optimalK(Math.round(nS.value * bpi.value), nS.value)),
+    },
+  );
 
   nS.onChange(update);
   bpi.onChange(update);

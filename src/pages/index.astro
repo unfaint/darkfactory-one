@@ -15,33 +15,41 @@ const categories = Object.entries(CATEGORIES)
 
 <Base title={SITE.name} description={SITE.description}>
   <section class="hero">
-    <h1>Feel the math behind<br />software systems.</h1>
+    <h1>The math behind<br />software systems.</h1>
     <p class="lead">
-      Drag a slider and watch latency explode, speedups flatten and hash collisions appear. Short, interactive
-      explanations of the laws every engineer runs into.
+      Short pages with a formula, a diagram and a few numbers you can drag. Watch latency explode, speedups flatten and
+      hash collisions appear.
     </p>
+    <p class="hero-note">every number in a formula moves ⟷</p>
   </section>
 
   <section id="catalog" class="catalog">
     {
       categories.map((c) => (
-        <div class="category">
+        <div class="toc-section">
           <h2>{c.name}</h2>
-          <div class="cards">
+          <ul class="toc">
             {c.demos.map((d) => (
-              <a class="card" href={`/${d.slug}/`}>
-                <h3>{d.title}</h3>
-                <p>{d.tagline}</p>
-              </a>
+              <li class="toc-entry">
+                <a class="card" href={`/${d.slug}/`}>
+                  <span class="toc-title">{d.title}</span>
+                  <span class="toc-tagline">{d.tagline}</span>
+                  <span class="toc-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
             ))}
             {c.planned.map((p) => (
-              <a class="card planned" href={`/${p.slug}/`}>
-                <span class="badge">Coming soon</span>
-                <h3>{p.title}</h3>
-                <p>{p.tagline}</p>
-              </a>
+              <li class="toc-entry planned">
+                <a class="card planned" href={`/${p.slug}/`}>
+                  <span class="toc-title">{p.title}</span>
+                  <span class="toc-tagline">{p.tagline}</span>
+                  <span class="toc-arrow">soon</span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       ))
     }

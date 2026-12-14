@@ -105,21 +105,33 @@ export function createChart(container: HTMLElement, opts: ChartOptions): Chart {
   // Match the drawing width to the real container so text stays legible on phones.
   const baseW = opts.width ?? 640;
   const available = container.clientWidth || baseW;
-  const W = Math.round(Math.max(360, Math.min(baseW, available)));
+  const W = Math.round(Math.max(340, Math.min(baseW, available)));
   const H = Math.round((opts.height ?? 340) * Math.max(0.8, W / baseW));
-  const m = { top: 16, right: 20, bottom: 48, left: 60 };
-  const clipId = `clip-${Math.random().toString(36).slice(2)}`;
+  const m = { top: 22, right: 26, bottom: 50, left: 58 };
+  const uid = Math.random().toString(36).slice(2);
 
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', class: 'chart' });
   svg.setAttribute('aria-label', opts.ariaLabel);
   const defs = el('defs');
-  const clip = el('clipPath', { id: clipId });
-  clip.append(el('rect', { x: m.left, y: m.top, width: W - m.left - m.right, height: H - m.top - m.bottom }));
-  defs.append(clip);
+  const clip = el('clipPath', { id: `clip-${uid}` });
+  clip.append(el('rect', { x: m.left, y: m.top - 6, width: W - m.left - m.right + 6, height: H - m.top - m.bottom + 6 }));
+  // Hand-drawn wobble: a little turbulence displaces every ink stroke (text is left crisp).
+  const rough = el('filter', { id: `rough-${uid}`, x: '-5%', y: '-5%', width: '110%', height: '110%' });
+  rough.append(
+    el('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.02, numOctaves: 1, seed: 3, result: 'noise' }),
+    el('feDisplacementMap', { in: 'SourceGraphic', in2: 'noise', scale: 1.6, xChannelSelector: 'R', yChannelSelector: 'G' }),
+  );
+  const arrow = el('marker', { id: `arrow-${uid}`, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' });
+  arrow.append(el('path', { d: 'M1,1 L9,5 L1,9', class: 'arrowhead', fill: 'none' }));
+  defs.append(clip, rough, arrow);
+
+  const ink = el('g', { filter: `url(#rough-${uid})` });
   const axes = el('g', { class: 'axes' });
-  const plot = el('g', { 'clip-path': `url(#${clipId})` });
+  const plot = el('g', { 'clip-path': `url(#clip-${uid})` });
+  ink.append(axes, plot);
+  const text = el('g', { class: 'chart-text' });
   const overlay = el('g', { class: 'markers' });
-  svg.append(defs, axes, plot, overlay);
+  svg.append(defs, ink, text, overlay);
   const legend = document.createElement('div');
   legend.className = 'legend';
   container.append(svg, legend);
@@ -127,43 +139,41 @@ export function createChart(container: HTMLElement, opts: ChartOptions): Chart {
   const x = { ...opts.x };
   const y = { ...opts.y };
 
+  function txt(parent: SVGElement, content: string, attrs: Record<string, string | number>) {
+    const t = el('text', attrs);
+    t.textContent = content;
+    parent.append(t);
+    return t;
+  }
+
   function drawAxes() {
     axes.replaceChildren();
+    text.replaceChildren();
     const sx = makeScale(x, m.left, W - m.right);
     const sy = makeScale(y, H - m.bottom, m.top);
     const xt = x.ticks ?? (x.scale === 'log' ? logTicks(...x.domain) : niceTicks(...x.domain, 6));
     const yt = y.ticks ?? (y.scale === 'log' ? logTicks(...y.domain) : niceTicks(...y.domain, 5));
     const xf = x.format ?? defaultFormat;
     const yf = y.format ?? defaultFormat;
+    const x0 = m.left;
+    const y0 = H - m.bottom;
     for (const t of yt) {
       const py = sy(t);
-      if (py < m.top - 1 || py > H - m.bottom + 1) continue;
-      axes.append(el('line', { x1: m.left, x2: W - m.right, y1: py, y2: py, class: 'grid' }));
-      const label = el('text', { x: m.left - 8, y: py, class: 'tick', 'text-anchor': 'end', 'dominant-baseline': 'middle' });
-      label.textContent = yf(t);
-      axes.append(label);
+      if (py < m.top - 1 || py > y0 + 1) continue;
+      axes.append(el('line', { x1: x0 - 5, x2: x0, y1: py, y2: py, class: 'axis' }));
+      if (Math.abs(py - y0) > 1) axes.append(el('line', { x1: x0, x2: W - m.right, y1: py, y2: py, class: 'grid' }));
+      txt(text, yf(t), { x: x0 - 9, y: py, class: 'tick', 'text-anchor': 'end', 'dominant-baseline': 'middle' });
     }
     for (const t of xt) {
       const px = sx(t);
-      if (px < m.left - 1 || px > W - m.right + 1) continue;
-      axes.append(el('line', { x1: px, x2: px, y1: H - m.bottom, y2: H - m.bottom + 5, class: 'axis' }));
-      const label = el('text', { x: px, y: H - m.bottom + 18, class: 'tick', 'text-anchor': 'middle' });
-      label.textContent = xf(t);
-      axes.append(label);
+      if (px < x0 - 1 || px > W - m.right + 1) continue;
+      axes.append(el('line', { x1: px, x2: px, y1: y0, y2: y0 + 5, class: 'axis' }));
+      txt(text, xf(t), { x: px, y: y0 + 19, class: 'tick', 'text-anchor': 'middle' });
     }
-    axes.append(el('line', { x1: m.left, x2: W - m.right, y1: H - m.bottom, y2: H - m.bottom, class: 'axis' }));
-    axes.append(el('line', { x1: m.left, x2: m.left, y1: m.top, y2: H - m.bottom, class: 'axis' }));
-    const xl = el('text', { x: (m.left + W - m.right) / 2, y: H - 8, class: 'axis-label', 'text-anchor': 'middle' });
-    xl.textContent = x.label;
-    const yl = el('text', {
-      x: -(m.top + H - m.bottom) / 2,
-      y: 16,
-      class: 'axis-label',
-      'text-anchor': 'middle',
-      transform: 'rotate(-90)',
-    });
-    yl.textContent = y.label;
-    axes.append(xl, yl);
+    axes.append(el('line', { x1: x0, x2: W - m.right + 14, y1: y0, y2: y0, class: 'axis', 'marker-end': `url(#arrow-${uid})` }));
+    axes.append(el('line', { x1: x0, x2: x0, y1: y0, y2: m.top - 14, class: 'axis', 'marker-end': `url(#arrow-${uid})` }));
+    txt(text, x.label, { x: W - m.right, y: H - 10, class: 'axis-label', 'text-anchor': 'end' });
+    txt(text, y.label, { x: x0 + 10, y: m.top - 6, class: 'axis-label', 'text-anchor': 'start' });
   }
 
   let last: { series: Series[]; markers: Marker[] } = { series: [], markers: [] };
@@ -191,14 +201,12 @@ export function createChart(container: HTMLElement, opts: ChartOptions): Chart {
       plot.append(path);
       if (s.label) {
         const [lx, ly] = pts[pts.length - 1]!;
-        const t = el('text', {
+        txt(text, s.label, {
           x: Math.min(sx(lx), W - m.right) - 4,
-          y: Math.max(m.top + 10, clampY(sy(ly)) - 6),
+          y: Math.max(m.top + 10, clampY(sy(ly)) - 8),
           class: `series-label c${s.color ?? 0}`,
           'text-anchor': 'end',
         });
-        t.textContent = s.label;
-        plot.append(t);
       }
     }
     legend.replaceChildren(
@@ -218,17 +226,22 @@ export function createChart(container: HTMLElement, opts: ChartOptions): Chart {
       const cx = sx(mk.x);
       const cy = sy(mk.y);
       if (cy < m.top || cy > H - m.bottom) continue;
-      overlay.append(el('circle', { cx, cy, r: 5, class: `marker c${mk.color ?? 0}` }));
+      // dashed leader lines down to the axes, like a construction line on paper
+      const guides = el('g', { class: 'guides', filter: `url(#rough-${uid})` });
+      guides.append(
+        el('line', { x1: cx, x2: cx, y1: cy, y2: H - m.bottom, class: 'guide' }),
+        el('line', { x1: m.left, x2: cx, y1: cy, y2: cy, class: 'guide' }),
+      );
+      overlay.append(guides);
+      overlay.append(el('circle', { cx, cy, r: 4.5, class: `marker c${mk.color ?? 0}` }));
       if (mk.label) {
-        const right = cx < W - 160;
-        const t = el('text', {
-          x: right ? cx + 9 : cx - 9,
-          y: cy - 9,
+        const right = cx < W - 170;
+        txt(overlay, mk.label, {
+          x: right ? cx + 10 : cx - 10,
+          y: cy - 10,
           class: 'marker-label',
           'text-anchor': right ? 'start' : 'end',
         });
-        t.textContent = mk.label;
-        overlay.append(t);
       }
     }
   }

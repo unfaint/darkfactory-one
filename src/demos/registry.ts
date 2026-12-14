@@ -12,6 +12,14 @@ export interface QuizItem {
   explanation: string;
 }
 
+export interface FormulaSpec {
+  /** The law in symbolic form; use \\sym{id}{tex} to tie a symbol to a parameter. */
+  tex: string;
+  /** Same formula with live numbers: \\knob{id}{tex} (draggable) and \\out{id}{tex} (computed). */
+  live?: string;
+  caption?: string;
+}
+
 export interface DemoMeta {
   slug: string;
   title: string;
@@ -22,6 +30,7 @@ export interface DemoMeta {
   related: string[];
   sources: Array<{ title: string; url: string }>;
   quiz: QuizItem[];
+  formulas?: FormulaSpec[];
   status: 'published' | 'draft';
   createdBy: string;
   createdAt: string;

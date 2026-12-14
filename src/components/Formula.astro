@@ -1,0 +1,23 @@
+---
+import { renderTex } from '../lib/tex';
+import type { FormulaSpec } from '../demos/registry';
+
+interface Props {
+  formulas: FormulaSpec[];
+}
+const { formulas } = Astro.props;
+const hasKnobs = formulas.some((f) => f.live?.includes('\\knob'));
+---
+
+<div class="formulas">
+  {
+    formulas.map((f) => (
+      <figure class="formula">
+        <div class="formula-main" set:html={renderTex(f.tex)} />
+        {f.live && <div class="formula-live" set:html={renderTex(f.live)} />}
+        {f.caption && <figcaption>{f.caption}</figcaption>}
+      </figure>
+    ))
+  }
+  {hasKnobs && <p class="formula-hint" aria-hidden="true">drag the coloured numbers ⟷</p>}
+</div>

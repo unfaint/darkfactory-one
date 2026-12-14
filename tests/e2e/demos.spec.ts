@@ -55,6 +55,39 @@ for (const demo of demos) {
       }
     });
 
+    test('formula numbers are live and draggable', async ({ page }) => {
+      await page.goto(`/${demo.slug}/`);
+      await expect(page.locator('#demo-root')).toHaveAttribute('data-ready', 'true');
+      const knobs = page.locator('.formula [data-knob]');
+      expect(await knobs.count(), 'the hero formula should have draggable numbers').toBeGreaterThan(0);
+      for (const text of await knobs.allTextContents()) expect(text, 'knob shows a number').toMatch(/\d/);
+      for (const text of await page.locator('.formula [data-out]').allTextContents()) expect(text, 'output shows a number').toMatch(/\d/);
+
+      // Dragging the first number must move its slider and change the readouts.
+      const knob = knobs.first();
+      const id = await knob.getAttribute('data-knob');
+      const slider = page.locator(`.control[data-param="${id}"] input[type=range]`);
+      await expect(slider).toHaveCount(1);
+      const sliderBefore = await slider.inputValue();
+      const readoutsBefore = await page.locator('#demo-root [data-readout]').allTextContents();
+      const knobBefore = await knob.textContent();
+      const box = (await knob.boundingBox())!;
+      const dx = Number(sliderBefore) > Number(await slider.getAttribute('max')) / 2 ? -120 : 120;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2, { steps: 8 });
+      await page.mouse.up();
+      expect(await knob.textContent()).not.toEqual(knobBefore);
+      expect(await slider.inputValue()).not.toEqual(sliderBefore);
+      expect(await page.locator('#demo-root [data-readout]').allTextContents()).not.toEqual(readoutsBefore);
+
+      // Keyboard works too.
+      const value = await knob.textContent();
+      await knob.focus();
+      await page.keyboard.press(dx > 0 ? 'ArrowLeft' : 'ArrowRight');
+      expect(await knob.textContent()).not.toEqual(value);
+    });
+
     test('nothing sticks out of the content column', async ({ page }) => {
       await page.goto(`/${demo.slug}/`);
       await expect(page.locator('#demo-root')).toHaveAttribute('data-ready', 'true');
@@ -67,7 +100,8 @@ for (const demo of demos) {
         const bad: string[] = [];
         main.querySelectorAll<HTMLElement>('*').forEach((el) => {
           const r = el.getBoundingClientRect();
-          if (r.width > 0 && r.right > limit && !el.closest('pre, .prose table')) {
+          // .katex-mathml is the visually hidden copy for screen readers
+          if (r.width > 0 && r.right > limit && !el.closest('pre, .prose table, .katex-mathml')) {
             bad.push(`${el.tagName.toLowerCase()}.${el.className} (${Math.round(r.right - limit)}px)`);
           }
         });

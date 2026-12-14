@@ -4,6 +4,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { renderTex } from '../src/lib/tex.ts';
 
 const DEMOS = 'src/demos';
 const REQUIRED = ['meta.json', 'content.md', 'model.ts', 'model.test.ts', 'view.ts'];
@@ -56,12 +57,30 @@ for (const slug of dirs) {
     if (!q.explanation) fail(slug, `quiz[${i}] needs an explanation`);
   });
 
+  // The hero formula: at least one, typeset-able, with something to drag.
+  if (!Array.isArray(meta.formulas) || meta.formulas.length < 1) fail(slug, 'need at least 1 entry in meta.formulas');
+  (meta.formulas ?? []).forEach((f: any, i: number) => {
+    for (const key of ['tex', 'live'] as const) {
+      if (f[key] === undefined) continue;
+      try {
+        renderTex(f[key]);
+      } catch (e) {
+        fail(slug, `formulas[${i}].${key} does not compile: ${(e as Error).message}`);
+      }
+    }
+    if (typeof f.tex !== 'string') fail(slug, `formulas[${i}].tex is required`);
+  });
+  if (!(meta.formulas ?? []).some((f: any) => typeof f.live === 'string' && f.live.includes('\\knob{'))) {
+    fail(slug, 'at least one formula needs a live line with a \\knob{} the reader can drag');
+  }
+
   if (existsSync(join(dir, 'content.md'))) {
     const md = readFileSync(join(dir, 'content.md'), 'utf8');
     const words = md.split(/\s+/).filter(Boolean).length;
     if (words < MIN_WORDS) fail(slug, `content.md has ${words} words, need ≥ ${MIN_WORDS}`);
     if (!/^## What to try above/m.test(md)) fail(slug, 'content.md needs a "## What to try above" section tied to the widget');
     if (/^# /m.test(md)) fail(slug, 'content.md must not contain an H1 (the page renders the title)');
+    if (/^```/m.test(md)) fail(slug, 'content.md: write formulas as $$…$$ math, not code blocks');
   }
   if (existsSync(join(dir, 'view.ts'))) {
     const view = readFileSync(join(dir, 'view.ts'), 'utf8');

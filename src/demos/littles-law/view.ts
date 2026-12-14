@@ -1,6 +1,7 @@
 import { createChart } from '../../lib/plot';
 import { button, div, panel, readouts, slider } from '../../lib/controls';
 import { ms, num, pct } from '../../lib/format';
+import { bindFormula } from '../../lib/formula';
 import { mm1, quantile, responseTimePercentile, simulate } from './model';
 
 const TRACE_SECONDS = 60;
@@ -111,6 +112,20 @@ export function mount(root: HTMLElement) {
       little.textContent = 'No traffic, no queue.';
     }
   }
+
+  const theory = () => mm1(load.value / service.value, 1 / service.value);
+  bindFormula(
+    root,
+    {
+      s: { slider: service, format: (v) => ms(v) },
+      rho: { slider: load, format: (v) => v.toFixed(2) },
+    },
+    {
+      w: () => ms(theory().W),
+      lambda: () => `${num(load.value / service.value)}/s`,
+      l: () => num(theory().L),
+    },
+  );
 
   service.onChange(update);
   load.onChange(update);

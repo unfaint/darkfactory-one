@@ -5,9 +5,9 @@
 
 ## Little's law
 
-```
-L = λ · W
-```
+$$
+L = \lambda \cdot W
+$$
 
 - **L**: average number of requests in the system (being served or waiting)
 - **λ** (lambda): average arrival rate, for example requests per second
@@ -24,9 +24,9 @@ The simulation panel above checks the law on live data: the measured **L** and *
 
 The simplest queueing model, **M/M/1**, assumes random (Poisson) arrivals, random (exponential) service times and one server. Its mean time in system is:
 
-```
-W = S / (1 − ρ)
-```
+$$
+W = \frac{S}{1 - \rho}
+$$
 
 where **S** is the average service time and **ρ** (rho) is utilisation, the fraction of time the server is busy.
 

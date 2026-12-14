@@ -1,6 +1,7 @@
 import { createChart, type Series } from '../../lib/plot';
 import { div, panel, readouts, slider } from '../../lib/controls';
 import { num, pct } from '../../lib/format';
+import { bindFormula } from '../../lib/formula';
 import { curve, efficiency, gustafson, maxSpeedup, speedup, timeBreakdown, workersForFractionOfMax } from './model';
 
 const N_MAX = 4096;
@@ -50,6 +51,7 @@ export function mount(root: HTMLElement) {
   const bars = div(timePanel, 'timebars');
   const bar1 = div(bars, 'timebar');
   const barN = div(bars, 'timebar');
+  div(timePanel, 'timebar-legend', 'Red hatching: serial work that cannot be split. Blue: work shared across the cores.');
 
   function renderBar(target: HTMLElement, label: string, serial: number, parallel: number) {
     const sp = serial * 100;
@@ -94,6 +96,15 @@ export function mount(root: HTMLElement) {
     renderBar(bar1, '1 core', t1.serial, t1.parallel);
     renderBar(barN, `${nv} cores`, tn.serial, tn.parallel);
   }
+
+  bindFormula(
+    root,
+    {
+      p: { slider: p, format: (v) => String(+v.toFixed(3)) },
+      n: { slider: n, format: (v) => String(v) },
+    },
+    { speedup: () => `${num(speedup(p.value, n.value))}×` },
+  );
 
   p.onChange(update);
   n.onChange(update);

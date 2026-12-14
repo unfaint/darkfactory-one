@@ -1,17 +1,18 @@
 /**
  * Makes the hero formula interactive.
  *
- * The page renders formulas from meta.json at build time; numbers marked with
- * \knob{id}{…} become draggable values bound to the demo's sliders, and
- * \out{id}{…} placeholders show computed results. Dragging a number, using the
- * arrow keys on it, or moving its slider all change the same value.
+ * The page renders formulas from meta.json at build time (see src/lib/tex.ts).
+ * Every coloured parameter symbol (\knob and \sym) is a drag handle bound to a
+ * slider; \knob also shows the current value pencilled under the symbol, and
+ * \out / \note show computed results. Dragging a symbol, using the arrow keys
+ * on it, or moving its slider all change the same value.
  */
 import type { Slider } from './controls';
 import { track } from './analytics';
 
 export interface KnobSpec {
   slider: Slider;
-  /** How the number is written inside the formula (may differ from the slider label). */
+  /** How the value is pencilled under the symbol (may differ from the slider label). */
   format?: (v: number) => string;
 }
 
@@ -21,6 +22,17 @@ export interface FormulaBinding {
 }
 
 const DRAG_PX = 240; // pixels of horizontal drag that sweep the whole range
+
+/** Shrink any formula wider than its column (phones) instead of letting it overflow. */
+export function fitFormulas(scope: ParentNode = document) {
+  scope.querySelectorAll<HTMLElement>('.formula-main .katex-display').forEach((display) => {
+    const k = display.querySelector<HTMLElement>('.katex');
+    if (!k) return;
+    k.style.fontSize = '';
+    const ratio = display.clientWidth / display.scrollWidth;
+    if (ratio < 1) k.style.fontSize = `${parseFloat(getComputedStyle(k).fontSize) * ratio * 0.97}px`;
+  });
+}
 
 export function bindFormula(
   root: HTMLElement,
@@ -48,10 +60,11 @@ export function bindFormula(
   for (const [id, spec] of Object.entries(specs)) {
     const { slider } = spec;
     const fmt = spec.format ?? ((v: number) => String(+v.toPrecision(3)));
-    const els = [...scope.querySelectorAll<HTMLElement>(`[data-knob="${id}"]`)];
+    const els = [...scope.querySelectorAll<HTMLElement>(`[data-knob="${id}"], [data-sym="${id}"]`)];
+    const vals = [...scope.querySelectorAll<HTMLElement>(`[data-val="${id}"]`)];
     const render = () => {
+      for (const v of vals) v.textContent = fmt(slider.value);
       for (const el of els) {
-        el.textContent = fmt(slider.value);
         el.setAttribute('aria-valuenow', String(slider.value));
         el.setAttribute('aria-valuetext', fmt(slider.value));
       }
@@ -68,7 +81,8 @@ export function bindFormula(
 
     for (const el of els) {
       el.classList.add('knob');
-      el.tabIndex = 0;
+      // one keyboard stop per parameter: the annotated occurrence
+      el.tabIndex = el.dataset.knob ? 0 : -1;
       el.setAttribute('role', 'slider');
       el.setAttribute('aria-label', slider.options.label);
       el.setAttribute('aria-valuemin', String(min));
@@ -117,10 +131,6 @@ export function bindFormula(
       el.addEventListener('focus', () => highlight(id, true));
       el.addEventListener('blur', () => highlight(id, false));
     }
-    scope.querySelectorAll<HTMLElement>(`[data-sym="${id}"]`).forEach((el) => {
-      el.addEventListener('pointerenter', () => highlight(id, true));
-      el.addEventListener('pointerleave', () => highlight(id, false));
-    });
     slider.wrap.addEventListener('pointerenter', () => highlight(id, true));
     slider.wrap.addEventListener('pointerleave', () => highlight(id, false));
 
@@ -137,9 +147,12 @@ export function bindFormula(
         el.classList.add('out');
       }
     }
+    fitFormulas(scope);
   };
   Object.values(specs).forEach((s) => s.slider.onChange(refresh));
   refresh();
   scope.querySelectorAll('.formula').forEach((f) => f.classList.add('is-live'));
+  addEventListener('resize', () => fitFormulas(scope));
+  document.fonts?.ready.then(() => fitFormulas(scope));
   return { refresh };
 }

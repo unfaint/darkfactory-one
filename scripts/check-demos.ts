@@ -57,21 +57,19 @@ for (const slug of dirs) {
     if (!q.explanation) fail(slug, `quiz[${i}] needs an explanation`);
   });
 
-  // The hero formula: at least one, typeset-able, with something to drag.
+  // The hero formula: at least one, typeset-able, with a parameter to drag.
   if (!Array.isArray(meta.formulas) || meta.formulas.length < 1) fail(slug, 'need at least 1 entry in meta.formulas');
   (meta.formulas ?? []).forEach((f: any, i: number) => {
-    for (const key of ['tex', 'live'] as const) {
-      if (f[key] === undefined) continue;
-      try {
-        renderTex(f[key]);
-      } catch (e) {
-        fail(slug, `formulas[${i}].${key} does not compile: ${(e as Error).message}`);
-      }
+    if (typeof f.tex !== 'string') return fail(slug, `formulas[${i}].tex is required`);
+    if ('live' in f) fail(slug, `formulas[${i}].live is gone: put \\knob{} / \\out{} into tex`);
+    try {
+      renderTex(f.tex);
+    } catch (e) {
+      fail(slug, `formulas[${i}].tex does not compile: ${(e as Error).message}`);
     }
-    if (typeof f.tex !== 'string') fail(slug, `formulas[${i}].tex is required`);
   });
-  if (!(meta.formulas ?? []).some((f: any) => typeof f.live === 'string' && f.live.includes('\\knob{'))) {
-    fail(slug, 'at least one formula needs a live line with a \\knob{} the reader can drag');
+  if (!(meta.formulas ?? []).some((f: any) => typeof f.tex === 'string' && f.tex.includes('\\knob{'))) {
+    fail(slug, 'at least one formula needs a \\knob{} the reader can drag');
   }
 
   if (existsSync(join(dir, 'content.md'))) {

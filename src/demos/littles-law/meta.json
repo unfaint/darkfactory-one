@@ -64,13 +64,11 @@
   ],
   "formulas": [
     {
-      "tex": "W = \\dfrac{\\sym{s}{S}}{1 - \\sym{rho}{\\rho}}",
-      "live": "W = \\dfrac{\\knob{s}{S}}{1 - \\knob{rho}{\\rho}} = \\out{w}{W}",
+      "tex": "W = \\knob{s}{S} \\cdot \\dfrac{1}{1 - \\knob{rho}{\\rho}} = \\out{w}{W}",
       "caption": "Mean time in an M/M/1 system: service time S, utilisation ρ"
     },
     {
-      "tex": "L = \\lambda \\cdot W",
-      "live": "L = \\out{lambda}{\\lambda} \\cdot \\out{w}{W} \\;=\\; \\out{l}{L}",
+      "tex": "L = \\note{lambda}{\\lambda} \\;\\cdot\\; \\note{w}{W} = \\out{l}{L}",
       "caption": "Little’s law: requests in the system = arrival rate × time in system"
     }
   ],

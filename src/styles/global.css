@@ -178,40 +178,18 @@ h3 {
   font-size: 2.05em;
 }
 
-.formula-live {
+/* values pencilled under their symbols */
+.formula [data-val],
+.formula [data-note] {
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 1.05em;
+  color: var(--tone, var(--ink-soft));
+  white-space: nowrap;
+}
+
+.formula [data-note] {
   color: var(--ink-soft);
-}
-
-.formula-live .katex-display {
-  margin: 6px 0 0;
-}
-
-.formula-live .katex {
-  font-size: 1.4em;
-}
-
-/* KaTeX stacks fraction parts in overlapping boxes; only the knobs should catch the pointer */
-.formula-live .katex * {
-  pointer-events: none;
-}
-
-.formula-live .katex .knob {
-  pointer-events: auto;
-  position: relative;
-}
-
-@media (max-width: 560px) {
-  .formula-main .katex {
-    font-size: 1.45em;
-  }
-  .formula-live .katex {
-    font-size: 1.05em;
-  }
-}
-
-/* until JS binds values, the live line just repeats the symbols: keep it quiet */
-.formula:not(.is-live) .formula-live {
-  opacity: 0.35;
 }
 
 .formula figcaption {
@@ -228,9 +206,14 @@ h3 {
   margin: -10px 0 0;
 }
 
-[data-sym] {
-  color: var(--tone, inherit);
-  transition: color 0.15s;
+/* KaTeX stacks parts in overlapping boxes; only parameter symbols should catch the pointer */
+.formula .katex * {
+  pointer-events: none;
+}
+
+.formula .katex .knob {
+  pointer-events: auto;
+  position: relative;
 }
 
 .knob {
@@ -238,25 +221,30 @@ h3 {
   cursor: ew-resize;
   touch-action: none;
   outline: none;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.12em;
+  border-radius: 4px;
+  transition: text-shadow 0.15s;
 }
 
-/* an underline only while it is being touched: a permanent one collides with fraction bars */
 .knob.is-hot,
 .knob:focus-visible,
 .knob.is-dragging {
-  text-decoration-line: underline;
-  text-decoration-style: dotted;
+  text-shadow: 0 0 0.7px currentColor;
 }
 
-[data-sym].is-hot {
-  text-shadow: 0 0 0.6px currentColor;
+.knob:focus-visible [data-val] {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
 }
 
-.out {
+.out:not([data-note]) {
   color: var(--ink);
   font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .formula-main .katex {
+    font-size: 1.35em;
+  }
 }
 
 /* ---------- demo layout ---------- */

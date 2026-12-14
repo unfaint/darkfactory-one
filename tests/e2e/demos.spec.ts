@@ -108,6 +108,12 @@ for (const demo of demos) {
         return bad.slice(0, 5);
       });
       expect(offenders).toEqual([]);
+      const wideFormulas = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('.katex-display')]
+          .filter((d) => d.scrollWidth > d.clientWidth + 1)
+          .map((d) => `${d.textContent?.slice(0, 30)} (${d.scrollWidth - d.clientWidth}px)`),
+      );
+      expect(wideFormulas, 'formulas must fit the column').toEqual([]);
       expect(await page.evaluate(() => document.documentElement.clientWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
     });
 

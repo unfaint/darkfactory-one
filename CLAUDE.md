@@ -32,15 +32,21 @@ Every demo lives in `src/demos/<slug>/` and is picked up automatically.
 
 ### The hero formula
 
-Every demo opens with its law typeset large (`meta.formulas`), followed by the
-same formula with live numbers. Write LaTeX with three extra macros:
+Every demo opens with its law typeset large (`meta.formulas[].tex`). It is one
+formula, not a symbolic line plus a numeric copy: the current values are
+pencilled under their symbols and the result follows the final `=`. Write LaTeX
+with these extra macros (defined in `src/lib/tex.ts`):
 
-- `\sym{id}{tex}`: a symbol tied to parameter `id` (gets that parameter's ink colour)
-- `\knob{id}{tex}`: a number the reader can drag; bound to the slider passed as `id` to `bindFormula`
-- `\out{id}{tex}`: a computed value; filled by the function passed as `id` to `bindFormula`
+- `\knob{id}{tex}`: a parameter symbol with its value written underneath. Drag it to
+  change the value. Use it on **one** occurrence that sits on the main line, not in an
+  exponent or a numerator (rewrite `\frac{S}{1-\rho}` as `S \cdot \frac{1}{1-\rho}`).
+- `\sym{id}{tex}`: any other occurrence of the same parameter: coloured and draggable, no value.
+- `\note{id}{tex}`: a derived quantity with its computed value written underneath.
+- `\out{id}{tex}`: the result.
 
-Dragging a knob, pressing arrow keys on it and moving its slider all change the
-same value. See `src/demos/amdahls-law/` for the pattern.
+Bind them in `view.ts` with `bindFormula(root, { id: slider }, { id: () => text })`.
+Dragging a symbol, pressing arrow keys on it and moving its slider all change the
+same value. Wide formulas shrink to fit on phones automatically.
 
 ### Visual style: a paper page
 

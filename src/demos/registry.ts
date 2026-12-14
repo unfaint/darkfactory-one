@@ -13,10 +13,12 @@ export interface QuizItem {
 }
 
 export interface FormulaSpec {
-  /** The law in symbolic form; use \\sym{id}{tex} to tie a symbol to a parameter. */
+  /**
+   * The law with its live numbers, in LaTeX. \knob{id}{tex} pencils the current value under a
+   * draggable symbol, \sym{id}{tex} marks other occurrences, \note{id}{tex} annotates a derived
+   * quantity and \out{id}{tex} holds the result. See src/lib/tex.ts.
+   */
   tex: string;
-  /** Same formula with live numbers: \\knob{id}{tex} (draggable) and \\out{id}{tex} (computed). */
-  live?: string;
   caption?: string;
 }
 

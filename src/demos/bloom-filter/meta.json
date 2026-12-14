@@ -71,13 +71,11 @@
   ],
   "formulas": [
     {
-      "tex": "p \\approx \\left(1 - e^{-\\sym{k}{k} / \\sym{b}{b}}\\right)^{\\sym{k}{k}}",
-      "live": "p \\approx \\left(1 - e^{-\\knob{k}{k} / \\knob{b}{b}}\\right)^{\\knob{k}{k}} = \\out{fpr}{p}",
+      "tex": "p \\approx \\Bigl(1 - \\exp\\bigl(-\\knob{k}{k} \\,/\\, \\knob{b}{b}\\bigr)\\Bigr)^{\\sym{k}{k}} = \\out{fpr}{p}",
       "caption": "False-positive rate with k hash functions and b = m / n bits per item"
     },
     {
-      "tex": "k^{*} = \\sym{b}{b} \\cdot \\ln 2",
-      "live": "k^{*} = \\knob{b}{b} \\cdot \\ln 2 \\approx \\out{kopt}{k^{*}}",
+      "tex": "k^{*} = \\sym{b}{b} \\cdot \\ln 2 \\approx \\out{kopt}{k^{*}}",
       "caption": "The number of hash functions that minimises p"
     }
   ],

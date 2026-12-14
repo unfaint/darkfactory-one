@@ -6,7 +6,7 @@ interface Props {
   formulas: FormulaSpec[];
 }
 const { formulas } = Astro.props;
-const hasKnobs = formulas.some((f) => f.live?.includes('\\knob'));
+const draggable = formulas.some((f) => f.tex.includes('\\knob'));
 ---
 
 <div class="formulas">
@@ -14,10 +14,10 @@ const hasKnobs = formulas.some((f) => f.live?.includes('\\knob'));
     formulas.map((f) => (
       <figure class="formula">
         <div class="formula-main" set:html={renderTex(f.tex)} />
-        {f.live && <div class="formula-live" set:html={renderTex(f.live)} />}
         {f.caption && <figcaption>{f.caption}</figcaption>}
       </figure>
     ))
   }
-  {hasKnobs && <p class="formula-hint" aria-hidden="true">drag the coloured numbers ⟷</p>}
+  {draggable && <p class="formula-hint" aria-hidden="true">drag the coloured letters ⟷</p>}
 </div>
+
